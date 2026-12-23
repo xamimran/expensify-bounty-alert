@@ -203,7 +203,7 @@ def notify(issue, info, reason, proposals):
         req.add_header("Title", f"{amount} Expensify job: {reason}".encode("ascii", "ignore").decode())
         req.add_header("Click", url)
         req.add_header("Tags", "moneybag")
-        req.add_header("Priority", "high")
+        req.add_header("Priority", "urgent")
         try:
             urllib.request.urlopen(req, timeout=20).read()
         except urllib.error.URLError as e:
@@ -229,6 +229,7 @@ def main():
                                      data=b"Test: Expensify bounty alerts will show up like this.", method="POST")
         req.add_header("Title", "Expensify bounty alert test")
         req.add_header("Tags", "white_check_mark")
+        req.add_header("Priority", "urgent")
         urllib.request.urlopen(req, timeout=20).read()
         print("Test notification sent.")
         return
