@@ -243,12 +243,23 @@ def main():
         state = {str(i["number"]): describe(i) for i in issues}
         for v in state.values():
             v.pop("labels", None)
+        state["_last_run"] = now.strftime("%Y-%m-%dT%H:%M:%SZ")
         save_state(state)
         print(f"First run: remembered {len(state)} open {BOUNTY_LABEL} issues. No alerts sent.")
         return
 
-    since = (now - timedelta(minutes=LOOKBACK_MINUTES)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    issues = list_issues(since=since, max_pages=3)
+    # Look back to the last run (plus a 15-minute margin), so long gaps between
+    # GitHub's scheduled runs don't hide jobs. Never less than LOOKBACK_MINUTES.
+    start = now - timedelta(minutes=LOOKBACK_MINUTES)
+    last = state.get("_last_run")
+    if last:
+        last_dt = datetime.strptime(last, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+        start = min(start, last_dt - timedelta(minutes=15))
+    else:
+        start = min(start, now - timedelta(hours=12))  # state from an older version
+    start = max(start, now - timedelta(days=3))
+    since = start.strftime("%Y-%m-%dT%H:%M:%SZ")
+    issues = list_issues(since=since, max_pages=10)
     alerts = 0
     for issue in issues:
         key = str(issue["number"])
@@ -263,6 +274,7 @@ def main():
             else:
                 print(f"Skipped #{key}: {proposals} proposals (limit {MAX_PROPOSALS})")
         state[key] = {"amount": info["amount"], "help_wanted": info["help_wanted"]}
+    state["_last_run"] = now.strftime("%Y-%m-%dT%H:%M:%SZ")
     save_state(state)
     print(f"Checked {len(issues)} recently updated issues, sent {alerts} alert(s).")
 
