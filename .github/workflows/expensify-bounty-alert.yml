@@ -6,7 +6,12 @@ on:
     # busiest on the hour and delays runs most then. Expect 5 to 15 minutes
     # between runs in practice.
     - cron: "2-59/5 * * * *"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      test_notification:
+        description: "Only send a test notification"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -33,7 +38,8 @@ jobs:
       - name: Check for new bounties
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}   # optional, leave unset to skip ntfy
+          # Desktop/phone push via ntfy. Subscribe to this topic in the ntfy app or at ntfy.sh/app.
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC || 'exp-bounty-dd3953c2dcada8a2' }}
           SOURCE_REPO: Expensify/App
           BOUNTY_LABEL: External
           LOOKBACK_MINUTES: "120"
@@ -42,6 +48,7 @@ jobs:
           ALERT_ON_PRICE_CHANGE: "true"
           ALERT_ON_HELP_WANTED: "true"
           CREATE_ISSUE: "true"         # "false" if you only want ntfy
+          TEST_NOTIFICATION: ${{ inputs.test_notification || 'false' }}
         run: python3 scripts/check_bounties.py
 
       - name: Save state

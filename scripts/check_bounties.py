@@ -60,6 +60,7 @@ CREATE_ISSUE = env_bool("CREATE_ISSUE", True)
 NOTIFY_REPO = env("GITHUB_REPOSITORY")
 MENTION = env("MENTION", env("GITHUB_REPOSITORY_OWNER"))
 DRY_RUN = env_bool("DRY_RUN", False)
+TEST_NOTIFICATION = env_bool("TEST_NOTIFICATION", False)
 
 # Any amount in square brackets: [$175], [$ 250], [$1,000], [$62.50], [$2k]
 AMOUNT_RE = re.compile(r"\[\s*\$\s*(\d[\d,]*(?:\.\d+)?)\s*([kK])?[^\]]*\]")
@@ -221,6 +222,16 @@ def notify(issue, info, reason, proposals):
 
 
 def main():
+    if TEST_NOTIFICATION:
+        if not NTFY_TOPIC:
+            raise SystemExit("No NTFY_TOPIC set, nothing to test.")
+        req = urllib.request.Request(f"{NTFY_SERVER.rstrip('/')}/{NTFY_TOPIC}",
+                                     data=b"Test: Expensify bounty alerts will show up like this.", method="POST")
+        req.add_header("Title", "Expensify bounty alert test")
+        req.add_header("Tags", "white_check_mark")
+        urllib.request.urlopen(req, timeout=20).read()
+        print("Test notification sent.")
+        return
     state = load_state()
     now = datetime.now(timezone.utc)
 

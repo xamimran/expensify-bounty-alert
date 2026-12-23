@@ -30,6 +30,11 @@ issues by **last update**, so it sees those changes.
 5. Phone alerts, pick one or both:
    - **GitHub issue (default):** each alert opens an issue in your repo and mentions you,
      so the GitHub app and email notify you. Make sure you're watching the repo.
+   - **Desktop notifications (set up):** the workflow sends each alert to the ntfy topic
+     `exp-bounty-dd3953c2dcada8a2`. Subscribe to it in the ntfy app or at ntfy.sh/app in your
+     browser and allow notifications. To check it works, run the workflow with
+     "Only send a test notification" ticked. To use a private topic instead, add a secret named
+     `NTFY_TOPIC` with another name.
    - **ntfy (optional, free):** install the ntfy app, subscribe to a long random topic name
      (anyone who knows the name can read it), then add it as a repo secret named
      `NTFY_TOPIC` (Settings > Secrets and variables > Actions). To use only ntfy, set
